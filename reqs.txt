@@ -1,0 +1,137 @@
+IG
+Site Reliability Engineering T est
+Duration:  3 hours
+Difficulty:  Mid to S enior SRE lev el
+Language:  Java
+Overview
+Build a resilient service that moni tors London Under ground l ine status and demonstr ates SRE
+best pr actices including r eliability patterns and SL O/SLI defini tion.
+Scenario
+You're building a cri tical service that pr ovides London Under ground status inf ormation to a
+trading platf orm. T raders need r eal-time tube status to plan their commute and tr ading floor
+presence. The service must be highly r eliable as i t impacts business oper ations.
+Transport f or London ( TfL) API I ntegration Chal lenge⚠ Important:  This test f ocuses on SRE r eliability patterns and thinking, not just
+functional coding. W e're evaluating y our appr oach to bui lding pr oduction-r eady, resilient
+systems.
+⚠ CONFIDENTIALITY NOTICE:
+The problem statement and all the accompanying artefacts are the property
+of IG Group. Please do not make them public in any way, including uploading
+to repositories like GitHub or similar, or sharing with recruiters.
+Part 1: Core Functionality (30 minutes)
+Using the API documentation on the T ransport f or London websi te, wri te code using Java,
+that can:
+Requirement 1: Return Status of a Given Tube Line
+Your code must be able to r eturn the status of a given Tube line  along wi th any reason
+for disruption .
+Expected functionality:
+Accept a tube l ine identi fier as input (e.g. , "centr al", "northern")
+Query the TfL API f or that speci fic line
+Return the curr ent status (e.g. , "Good S ervice", "Minor Dela ys", "S evere Dela ys")
+Include an y disruption r easons i f appl icable
+Requirement 2: Future Status with Date RangeThe code should be capable of pr oviding both the current status  of the l ine and the future
+status  of the l ine, if a date range is supplied .
+Expected functionality:
+Accept optional date r ange par ameters (start date and end date)
+If no date r ange is pr ovided, r eturn curr ent status
+If date r ange is pr ovided, r eturn status inf ormation f or that period
+Include an y planned disruptions or engineering works wi thin the date r ange
+Requirement 3: All Unplanned Disruptions
+The code should be capable of r eturning all Tube lines  that ar e curr ently f acing unplanned
+disruption .
+Expected functionality:
+Query al l tube l ines in a single oper ation
+Filter to show only l ines wi th unplanned disruptions
+Exclude planned engineering works and scheduled closur es
+Return l ist of af fected l ines wi th their curr ent status and disruption r easons
+Sample curl Commands for Testing
+# Get all tube line statuses
+curl "https://api.tfl.gov.uk/Line/Mode/tube/Status"
+# Get specific line status (Central line)
+curl "https://api.tfl.gov.uk/Line/central/Status"
+# Get line status with date range
+curl "https://api.tfl.gov.uk/Line/northern/Status/2025-11-20/to/2025-11-22"
+# Get line disruptions
+curl "https://api.tfl.gov.uk/Line/central/Disruption"# Pretty print JSON response
+curl -s "https://api.tfl.gov.uk/Line/Mode/tube/Status" | python3 -m json.tool
+Part 2: SRE Reliability Patterns (60 minutes)
+This is the core of the test.  Implement these r eliability patterns:
+1. Circuit Breaker
+Implement cir cuit breaker for TfL API cal ls
+Circuit should open after 5 consecutiv e failures
+Half-open after 30 seconds to test r ecovery
+When cir cuit is open, r eturn appr opriate err or response
+2. Retry Logic
+Implement exponential back off with jitter
+Max 3 r etries f or failed TfL API cal ls
+Don't r etry on 4xx err ors (cl ient err ors)
+Retry on 5xx err ors and network timeouts
+✅ Good Example:  Retry dela ys: 1s (±0.25s ji tter), 2s (±0.5s), 4s (±1s)
+❌ Poor Example:  Retry ev ery 1 second exactly 10 times
+3. Rate Limiting / Throttling
+Implement r ate limiting to pr otect TfL API and y our serviceLimit: 100 r equests per minute per cl ient IP
+Return 429 ( Too Man y Requests) when l imit exceeded
+Include R etry-After header in 429 r esponses
+Part 3: SLO/SLI Definition (30 minutes)
+Define S ervice Lev el Objectiv es for this tube status service in a separ ate document:
+1. Identify SLIs (Service Level Indicators)
+Add metrics to measur e user experience
+Identify SLIs (Service Lev el Indicators)
+2. Define SLOs (Service Level Objectives)
+Set speci fic, measur able tar gets f or each SLI
+Include time windows (e.g. , 30-da y rolling window)
+Example f ormat: "99.9% of r equests complete suc cessfully over 30 da ys"
+Justify your tar gets - wh y these numbers?
+3. Alerting Strategy
+What would y ou alert on and wh y?
+Define alert thr esholds (when to page vs tick et)
+Use SL O burn r ate methodology i f familiar
+Explain how alerts r elate to y our SL OsProvide your answers in SLO_DEFINITION.md:
+List 3-4 SLI s with justi fication
+Define corr esponding SL Os wi th time windows
+Describe alerting str ategy
+Deliverables
+1. Source code  in a Gi t repository
+2. README.md  with:
+Setup instructions
+How to run the service
+Architectur e decisions and tr ade-of fs
+3. SLO_DEFINITION.md  document wi th:
+Proposed SLI s and justi fication
+SLO targets wi th time windows
+Alerting str ategy
+4. Sample requests  (curl commands showing y our API works)
+Architecture Decisions to Document
+In your README, explain y our thinking on:
+1. Circuit Breaker Thresholds:  Why 5 failures? Wh y 30s r ecovery?
+2. Retry Policy:  Why exponential back off? Why max 3 r etries?3. Trade-offs:  What did y ou sacri fice for reliability?
+4. SLOs:  How did y ou determine y our SL O targets and wh y?
+What We're Looking For
+✅ Strong Signals:
+Demonstr ates understanding of cir cuit breaker pat tern
+Implements pr oper r etry logic (not naiv e retry loops)
+Compr ehensiv e error handl ing (no bar e try-catch)
+Well-reasoned SL O/SLI defini tions wi th justi fication
+❌ Red Flags:
+No err or handl ing or r etry logic
+Crashes when TfL API is down
+No timeouts (hangs f orever)
+Hardcoded configur ation
+No SL O/SLI understanding or arbi trary tar gets (99.999%)
+Ignoring r ate limits (429 r esponses)Submission Instructions
+Please submi t your work b y providing:
+1. Git repository link (Gi tHub/Gi tLab) or zip fi le
+2. Ensur e README includes setup and run instructions
+3. Include SL O_DEFINITION.md document
+4. Provide sample curl commands demonstr ating the API works
+Note:  We value working code o ver perf ect code. F ocus on demonstr ating SRE principles
+even if some f eatures are incomplete. Document what y ou would impr ove with mor e
+time.
+Interview Discussion
+After submission, be pr epared to discuss:
+Architecture:  Why did y ou structur e it this w ay?
+Failure Scenarios:  What happens when TfL API is down f or 6 hours?
+Production Readiness:  What's missing f or production deplo yment?
+Scaling:  How would this handle 10,000 r equests/second?
+SLO Rationale:  Why did y ou choose those speci fic SL O targets?
+Improvements:  What would y ou do di fferently wi th mor e time?
+IG Gr oup | Si te Reliability Engineering
